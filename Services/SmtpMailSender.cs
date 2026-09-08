@@ -14,11 +14,13 @@ namespace LumenMail.Api.Services;
 public class SmtpMailSender : IMailSender
 {
     private readonly SmtpSettings _settings;
+    private readonly IHostEnvironment _environment;
     private readonly ILogger<SmtpMailSender> _logger;
 
-    public SmtpMailSender(IOptions<SmtpSettings> settings, ILogger<SmtpMailSender> logger)
+    public SmtpMailSender(IOptions<SmtpSettings> settings, IHostEnvironment environment, ILogger<SmtpMailSender> logger)
     {
         _settings = settings.Value;
+        _environment = environment;
         _logger = logger;
     }
 
@@ -47,6 +49,18 @@ public class SmtpMailSender : IMailSender
         msg.Body = builder.ToMessageBody();
 
         using var client = new SmtpClient();
+
+        // MailKit does an online OCSP/CRL revocation lookup during the TLS handshake by
+        // default. .NET on macOS can't complete that lookup (it delegates to Apple APIs
+        // that report "status unknown"), which fails the handshake with "An incomplete
+        // certificate revocation check occurred". Skip it in Development only — Production
+        // keeps full validation, including revocation.
+        if (_environment.IsDevelopment())
+        {
+            _logger.LogWarning(
+                "Development environment: skipping TLS certificate revocation check (name, chain and expiry are still validated).");
+            client.CheckCertificateRevocation = false;
+        }
 
         // Port 465 = implicit TLS (SslOnConnect); 587 = STARTTLS; anything else
         // we let MailKit auto-detect. Mirrors the main backends' SmtpEmailService.

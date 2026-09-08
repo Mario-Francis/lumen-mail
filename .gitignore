@@ -3,6 +3,8 @@
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+[Pp]ublish/
+publish.zip
 *.user
 *.suo
 
@@ -10,6 +12,7 @@
 .vs/
 .vscode/
 .idea/
+.DS_Store
 
 ## Secrets
 appsettings.Development.json

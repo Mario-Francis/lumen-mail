@@ -34,6 +34,23 @@ rather than accepting requests it can't deliver.
 dotnet run
 ```
 
+## Logging
+
+Serilog writes to the console and to a rolling daily file at
+`logs/lumen-mail-<date>.clef` (CLEF — one JSON object per event; open it with Seq,
+`clef-tool`, or any JSON log viewer). The 14 most recent files are kept. Each HTTP
+request is logged as a single summary line. Minimum log levels come from the `Serilog`
+section of `appsettings.json`:
+
+```json
+"Serilog": {
+  "MinimumLevel": {
+    "Default": "Information",
+    "Override": { "Microsoft.AspNetCore": "Warning" }
+  }
+}
+```
+
 ## API
 
 ### Authentication
